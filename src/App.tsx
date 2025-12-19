@@ -18,6 +18,7 @@ import {
   Menu,
   Radio,
   ConfigProvider,
+  Drawer, // --- NEW IMPORT
 } from "antd";
 import {
   PlusOutlined,
@@ -25,8 +26,11 @@ import {
   AppstoreOutlined,
   BarsOutlined,
   HomeOutlined,
+  MenuOutlined,
+  TeamOutlined,
+  SolutionOutlined,
 } from "@ant-design/icons";
-import "./App.css"; // Ensure CSS is imported
+import "./App.css";
 
 import { Candidate, Status, Role } from "./types";
 import { CandidateService } from "./services/candidateService";
@@ -51,6 +55,7 @@ const AppLayout: React.FC = () => {
 
   // --- UI State ---
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // --- NEW STATE
   const [searchText, setSearchText] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "board">("table");
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(
@@ -142,36 +147,47 @@ const AppLayout: React.FC = () => {
 
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           <Input
-            placeholder="Search by name or role..."
+            placeholder="Search..."
             prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
-            style={{ width: 280, borderRadius: 8 }}
+            style={{ width: 200, borderRadius: 8 }}
             size="large"
             onChange={(e) => setSearchText(e.target.value)}
             value={searchText}
             allowClear
           />
-          <Radio.Group
-            value={viewMode}
-            onChange={(e) => setViewMode(e.target.value)}
-            buttonStyle="solid"
-            size="large"
-          >
-            <Radio.Button value="table">
-              <BarsOutlined />
-            </Radio.Button>
-            <Radio.Button value="board">
-              <AppstoreOutlined />
-            </Radio.Button>
-          </Radio.Group>
+          <div className="desktop-menu" style={{ display: "flex", gap: 16 }}>
+            <Radio.Group
+              value={viewMode}
+              onChange={(e) => setViewMode(e.target.value)}
+              buttonStyle="solid"
+              size="large"
+            >
+              <Radio.Button value="table">
+                <BarsOutlined />
+              </Radio.Button>
+              <Radio.Button value="board">
+                <AppstoreOutlined />
+              </Radio.Button>
+            </Radio.Group>
+            <Button
+              type="primary"
+              size="large"
+              icon={<PlusOutlined />}
+              onClick={() => setIsModalOpen(true)}
+              style={{ borderRadius: 8, fontWeight: 600 }}
+            >
+              Add Candidate
+            </Button>
+          </div>
+          {/* Mobile Only Add Button (Icon only to save space) */}
           <Button
+            className="mobile-menu-btn"
             type="primary"
             size="large"
             icon={<PlusOutlined />}
             onClick={() => setIsModalOpen(true)}
-            style={{ borderRadius: 8, fontWeight: 600 }}
-          >
-            Add Candidate
-          </Button>
+            style={{ borderRadius: 8 }}
+          />
         </div>
       </div>
 
@@ -205,6 +221,17 @@ const AppLayout: React.FC = () => {
   if (location.pathname.includes("/candidates")) activeKey = "/candidates";
   if (location.pathname.includes("/roles")) activeKey = "/roles";
 
+  const menuItems = [
+    { key: "/", label: "Dashboard", icon: <HomeOutlined /> },
+    { key: "/candidates", label: "Candidates", icon: <TeamOutlined /> },
+    { key: "/roles", label: "Jobs & Roles", icon: <SolutionOutlined /> },
+  ];
+
+  const handleMenuClick = (key: string) => {
+    navigate(key);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Header
@@ -219,32 +246,63 @@ const AppLayout: React.FC = () => {
           height: 70,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
           <div
             className="app-logo"
-            style={{ marginRight: 48, cursor: "pointer" }}
+            style={{
+              marginRight: 48,
+              cursor: "pointer",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
+            }}
             onClick={() => navigate("/")}
           >
             SOFT ATS
           </div>
-          <Menu
-            mode="horizontal"
-            selectedKeys={[activeKey]}
-            onClick={(e) => navigate(e.key)}
-            items={[
-              { key: "/", label: "Dashboard", icon: <HomeOutlined /> },
-              { key: "/candidates", label: "Candidates" },
-              { key: "/roles", label: "Jobs & Roles" },
-            ]}
-            style={{
-              borderBottom: "none",
-              minWidth: 400,
-              fontSize: "15px",
-              fontWeight: 500,
-            }}
+
+          {/* --- DESKTOP MENU --- */}
+          <div className="desktop-menu">
+            <Menu
+              mode="horizontal"
+              selectedKeys={[activeKey]}
+              onClick={(e) => handleMenuClick(e.key)}
+              items={menuItems}
+              style={{
+                borderBottom: "none",
+                minWidth: 400,
+                fontSize: "15px",
+                fontWeight: 500,
+              }}
+            />
+          </div>
+
+          {/* --- MOBILE HAMBURGER BUTTON --- */}
+          <Button
+            className="mobile-menu-btn"
+            type="text"
+            icon={<MenuOutlined style={{ fontSize: "20px" }} />}
+            onClick={() => setMobileMenuOpen(true)}
           />
         </div>
       </Header>
+
+      {/* --- MOBILE DRAWER MENU --- */}
+      <Drawer
+        title="Menu"
+        placement="right"
+        onClose={() => setMobileMenuOpen(false)}
+        open={mobileMenuOpen}
+        width={250}
+        bodyStyle={{ padding: 0 }}
+      >
+        <Menu
+          mode="vertical"
+          selectedKeys={[activeKey]}
+          onClick={(e) => handleMenuClick(e.key)}
+          items={menuItems}
+          style={{ borderRight: "none" }}
+        />
+      </Drawer>
 
       <Content
         style={{

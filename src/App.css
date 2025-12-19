@@ -75,3 +75,34 @@ h5 {
   -webkit-text-fill-color: transparent;
   display: inline-block;
 }
+
+/* Responsive Utilities */
+.mobile-menu-btn {
+  display: none;
+}
+
+.desktop-menu {
+  display: block;
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .desktop-menu {
+    display: none !important;
+  }
+
+  .mobile-menu-btn {
+    display: block !important;
+    margin-left: auto; /* Push to right */
+  }
+
+  /* Adjust header padding on mobile */
+  .ant-layout-header {
+    padding: 0 16px !important;
+  }
+
+  /* Adjust content padding on mobile */
+  .ant-layout-content {
+    padding: 24px 16px !important;
+  }
+}
