@@ -257,7 +257,7 @@ const AppLayout: React.FC = () => {
             }}
             onClick={() => navigate("/")}
           >
-            SOFT ATS
+            SOFT HR
           </div>
 
           {/* --- DESKTOP MENU --- */}
@@ -340,7 +340,7 @@ const AppLayout: React.FC = () => {
       </Content>
 
       <Footer style={{ textAlign: "center", color: "#94a3b8" }}>
-        SOFT ATS © {new Date().getFullYear()} • Designed for Speed
+        SOFT HR © {new Date().getFullYear()} • Designed for Speed
       </Footer>
 
       <AddCandidateModal
